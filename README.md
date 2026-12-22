@@ -1,2 +1,2 @@
 # ui-design
-Basic theme and css repository
+Basic theme and css settings
