@@ -19,13 +19,41 @@ function App() {
     setSelected(name)
   }
   const css = `:root {\n  --color-primary: ${theme.primary};\n  --color-background: ${theme.background};\n  --color-surface: ${theme.surface};\n  --color-text: ${theme.text};\n  --radius-card: ${theme.radius}px;\n}`
-  const copyCss = async () => {
+  const copyText = async (text) => {
+    if (navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(text)
+        return true
+      } catch {
+        // Fall back for browsers or origins that block the Clipboard API.
+      }
+    }
+
+    const textarea = document.createElement('textarea')
+    textarea.value = text
+    textarea.setAttribute('readonly', '')
+    textarea.style.position = 'fixed'
+    textarea.style.opacity = '0'
+    document.body.appendChild(textarea)
     try {
-      await navigator.clipboard.writeText(css)
+      textarea.focus()
+      textarea.select()
+      textarea.setSelectionRange(0, textarea.value.length)
+      return document.execCommand('copy')
+    } catch {
+      return false
+    } finally {
+      document.body.removeChild(textarea)
+    }
+  }
+  const copyCss = async () => {
+    const success = await copyText(css)
+    if (success) {
       setCopied(true)
       window.setTimeout(() => setCopied(false), 1600)
-    } catch {
+    } else {
       setCopied(false)
+      window.alert('Could not copy CSS. Please select and copy it manually.')
     }
   }
   const previewStyle = {
@@ -41,7 +69,7 @@ function App() {
       <header className="topbar">
         <a className="wordmark" href="#home" aria-label="Forma home"><span className="mark">f</span> forma<span className="period">.</span></a>
         <div className="project-name"><span className="pulse" /> THEME PLAYGROUND <i>/</i> UNTITLED PROJECT</div>
-        <button className="copy-button" onClick={copyCss}>{copied ? 'Copied ✓' : 'Copy CSS'} <span>↗</span></button>
+        <button className="copy-button" type="button" onClick={copyCss}>{copied ? 'Copied ✓' : 'Copy CSS'} <span>↗</span></button>
       </header>
 
       <main className="layout">
